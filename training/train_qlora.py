@@ -1,0 +1,107 @@
+"""
+QLoRA 4-bit SFT Fine-Tuning Script for Qwen2.5-7B-Instruct / Llama-3.1-8B-Instruct
+Designed to run on Google Colab (Free T4 GPU - 16GB VRAM) or cloud GPU instances.
+"""
+
+import os
+import torch
+from datasets import load_dataset
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    BitsAndBytesConfig,
+    TrainingArguments
+)
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from trl import SFTTrainer
+
+# Configuration
+MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"  # Alternative: "meta-llama/Llama-3.1-8B-Instruct"
+OUTPUT_DIR = "./adapters"
+TRAIN_FILE = "./data/train.jsonl"
+VALID_FILE = "./data/valid.jsonl"
+
+def train():
+    print(f"Loading tokenizer & dataset for {MODEL_ID}...")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=True)
+    tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.padding_side = "right"
+
+    dataset = load_dataset("json", data_files={"train": TRAIN_FILE, "validation": VALID_FILE})
+
+    # 4-bit BitsAndBytes NF4 Quantization Config
+    bnb_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_use_double_quant=True
+    )
+
+    print("Loading base model in 4-bit precision...")
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_ID,
+        quantization_config=bnb_config,
+        device_map="auto",
+        trust_remote_code=True
+    )
+
+    model = prepare_model_for_kbit_training(model)
+
+    # QLoRA PEFT Adapter Configuration
+    peft_config = LoraConfig(
+        r=16,
+        lora_alpha=32,
+        lora_dropout=0.05,
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    )
+
+    model = get_peft_model(model, peft_config)
+    model.print_trainable_parameters()
+
+    # Training Hyperparameters
+    training_args = TrainingArguments(
+        output_dir=OUTPUT_DIR,
+        per_device_train_batch_size=2,
+        gradient_accumulation_steps=4,
+        learning_rate=2e-4,
+        logging_steps=10,
+        num_train_epochs=3,
+        warmup_ratio=0.03,
+        lr_scheduler_type="cosine",
+        save_strategy="epoch",
+        evaluation_strategy="epoch",
+        fp16=True,
+        optim="paged_adamw_8bit",
+        report_to="none"
+    )
+
+    def formatting_prompts_func(examples):
+        texts = []
+        for messages in examples["messages"]:
+            text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+            texts.append(text)
+        return texts
+
+    trainer = SFTTrainer(
+        model=model,
+        train_dataset=dataset["train"],
+        eval_dataset=dataset["validation"],
+        peft_config=peft_config,
+        formatting_func=formatting_prompts_func,
+        max_seq_length=2048,
+        tokenizer=tokenizer,
+        args=training_args
+    )
+
+    print("Starting QLoRA Fine-Tuning...")
+    trainer.train()
+
+    print(f"Saving fine-tuned LoRA adapter weights to {OUTPUT_DIR}...")
+    trainer.model.save_pretrained(OUTPUT_DIR)
+    tokenizer.save_pretrained(OUTPUT_DIR)
+    print("Training complete! Adapter size is ~50MB.")
+
+if __name__ == "__main__":
+    train()

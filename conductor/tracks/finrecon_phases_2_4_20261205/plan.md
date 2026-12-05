@@ -16,21 +16,22 @@
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 3: Production FastAPI Guardrails & Verification
-- [ ] Task: Write unit and API tests for math guardrails and offline handling (TDD)
+- [ ] Task: Write unit, API, and mutation tests for math guardrails and offline handling (TDD)
     - [ ] Create `tests/test_verify_math.py` covering `verify_math_expression` pass/fail edge cases (`<= $0.01` tolerance)
-    - [ ] Create `tests/test_api.py` using FastAPI `TestClient` (with mocked Ollama) for valid reconciliation (`verified_math: true`), arithmetic discrepancy (`verified_math: false`), and Ollama offline (`503 Service Unavailable`)
+    - [ ] Create `tests/test_api.py` using FastAPI `TestClient` (with mocked Ollama) for valid reconciliation (`verified_math: true`), arithmetic discrepancy (`verified_math: false`), mutation tests (nudging `CapEx`/`OCF` by `$1.00` to prove the `$0.01` gate trips), provenance/grounding checks, and Ollama offline (`503 Service Unavailable`)
 - [ ] Task: Harden `app/main.py` and `app/schemas.py`
-    - [ ] Add optional `variance_notes` / discrepancy details to `ReconciliationResponse` if needed without breaking existing fields
-    - [ ] Refactor `app/main.py` to reuse `verify_math_expression` from `src/verify_math.py`
+    - [ ] Add optional `source_citations` (field-to-source-span/period provenance) and `variance_notes` to `ReconciliationResponse` without breaking existing fields
+    - [ ] Refactor `app/main.py` to reuse `verify_math_expression` from `src/verify_math.py` and verify extracted inputs against `raw_financial_text`
     - [ ] Replace silent `simulate_fallback_reconciliation` on Ollama failure with HTTP `503`, and return `verified_math: false` on math failure
-- [ ] Task: Run `pytest` and verify 100% pass rate on all unit and API tests
+- [ ] Task: Run `pytest` and verify 100% pass rate on all unit, API, and mutation tests
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 4: Live Benchmark Suite & End-to-End Verification
 - [ ] Task: Write tests for `src/evaluate.py` metric calculation (TDD)
-    - [ ] Create `tests/test_evaluate.py` testing JSON schema pass rate, numerical exact-match, and faithfulness scoring
+    - [ ] Create `tests/test_evaluate.py` testing JSON schema pass rate, numerical exact-match, and multi-field faithfulness/provenance scoring
 - [ ] Task: Extend `src/evaluate.py` for live Ollama benchmarking
     - [ ] Add `--live` CLI flag to `src/evaluate.py` to query `http://localhost:11434/api/generate` (`financial-analyst`) on a configurable sample of `data/valid.jsonl`
+    - [ ] Expand faithfulness check to verify `revenue`, `opex`, `ocf`, and `capex` against the source prompt
     - [ ] Report JSON schema pass rate, numerical accuracy, and faithfulness score
 - [ ] Task: Run full `pytest` suite and execute live benchmark against Ollama
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)

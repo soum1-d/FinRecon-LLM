@@ -1,6 +1,7 @@
-FROM ./qwen2.5-7b-financial-q4_k_m.gguf
+FROM ./llama3.1-8b-financial-q4_k_m.gguf
 
 SYSTEM """You are an enterprise financial analyst assistant. Output all financial reconciliations and calculations in valid JSON format with step-by-step chain-of-thought verification."""
 
+PARAMETER num_ctx 2048
 PARAMETER temperature 0.1
 PARAMETER top_p 0.95

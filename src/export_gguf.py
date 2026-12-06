@@ -1,7 +1,7 @@
 """
 GGUF Model Quantization & Merging Script
-Merges LoRA adapter weights with Qwen2.5-7B-Instruct / Llama-3.1-8B-Instruct
-and prepares GGUF conversion instructions for Ollama deployment on Apple Silicon Mac (M2).
+Merges LoRA adapter weights with meta-llama/Llama-3.1-8B-Instruct
+and prepares GGUF conversion instructions for Ollama deployment on 8 GB Apple Silicon Mac.
 """
 
 import os
@@ -64,8 +64,8 @@ ollama run financial-analyst "Reconcile Apple FY2024 Revenue and FCF."
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--adapter", default="./adapters")
-    parser.add_argument("--base", default="Qwen/Qwen2.5-7B-Instruct")
-    parser.add_argument("--output", default="qwen2.5-7b-financial-q4_k_m.gguf")
+    parser.add_argument("--base", default="meta-llama/Llama-3.1-8B-Instruct")
+    parser.add_argument("--output", default="llama3.1-8b-financial-q4_k_m.gguf")
     args = parser.parse_args()
 
     print_quantization_instructions(args.adapter, args.base, args.output)

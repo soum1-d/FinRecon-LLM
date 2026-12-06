@@ -1,5 +1,5 @@
 """
-QLoRA 4-bit SFT Fine-Tuning Script for Qwen2.5-7B-Instruct / Llama-3.1-8B-Instruct
+QLoRA 4-bit SFT Fine-Tuning Script for Llama-3.1-8B-Instruct
 Designed to run on Google Colab (Free T4 GPU - 16GB VRAM) or cloud GPU instances.
 """
 
@@ -16,7 +16,7 @@ from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from trl import SFTTrainer
 
 # Configuration
-MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"  # Alternative: "meta-llama/Llama-3.1-8B-Instruct"
+MODEL_ID = "meta-llama/Llama-3.1-8B-Instruct"
 OUTPUT_DIR = "./adapters"
 TRAIN_FILE = "./data/train.jsonl"
 VALID_FILE = "./data/valid.jsonl"
@@ -46,6 +46,7 @@ def train():
     )
 
     model = prepare_model_for_kbit_training(model)
+    model.config.use_cache = False
 
     # QLoRA PEFT Adapter Configuration
     peft_config = LoraConfig(
@@ -71,8 +72,9 @@ def train():
         warmup_ratio=0.03,
         lr_scheduler_type="cosine",
         save_strategy="epoch",
-        evaluation_strategy="epoch",
+        eval_strategy="epoch",
         fp16=True,
+        gradient_checkpointing=True,
         optim="paged_adamw_8bit",
         report_to="none"
     )

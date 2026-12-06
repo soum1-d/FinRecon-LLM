@@ -6,10 +6,10 @@
 - [x] Task: Scaffold FastAPI microservice (`app/main.py`, `app/schemas.py`), QLoRA training script (`training/train_qlora.py`), GGUF guide (`src/export_gguf.py`), and `Modelfile`
 
 ## Phase 2: QLoRA Fine-Tuning & Lightweight GGUF Export (Colab -> Ollama)
-- [ ] Task: Align training & Ollama configuration to `meta-llama/Llama-3.1-8B-Instruct`
-    - [ ] Update `training/train_qlora.py` default `MODEL_ID` to `meta-llama/Llama-3.1-8B-Instruct` and verify Colab T4 4-bit NF4 config
-    - [ ] Update `src/export_gguf.py` and `Modelfile` to target `llama3.1-8b-financial-q4_k_m.gguf` with `num_ctx 2048` for 8 GB Mac standalone compatibility
-- [ ] Task: Execute QLoRA fine-tuning and GGUF quantization on Google Colab
+- [x] Task: Align training & Ollama configuration to `meta-llama/Llama-3.1-8B-Instruct` (b76dca4)
+    - [x] Update `training/train_qlora.py` default `MODEL_ID` to `meta-llama/Llama-3.1-8B-Instruct` and verify Colab T4 4-bit NF4 config
+    - [x] Update `src/export_gguf.py` and `Modelfile` to target `llama3.1-8b-financial-q4_k_m.gguf` with `num_ctx 2048` for 8 GB Mac standalone compatibility
+- [~] Task: Execute QLoRA fine-tuning and GGUF quantization on Google Colab
     - [ ] Run `training/train_qlora.py` on Colab T4 GPU and verify LoRA adapter loss convergence
     - [ ] Merge LoRA weights and quantize to `Q4_K_M` GGUF on Colab; download only the final `.gguf` file locally
     - [ ] Register model in Ollama (`ollama create financial-analyst -f Modelfile`) and smoke-test inference

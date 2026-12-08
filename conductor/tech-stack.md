@@ -3,7 +3,7 @@
 ## Core Language & Runtime
 - **Language:** Python 3.x
 - **Local Hardware:** Apple Silicon Mac (8 GB unified RAM, 256 GB SSD)
-- **Cloud Training Target:** Google Colab (T4 16 GB VRAM)
+- **Cloud Training Target:** Kaggle Notebooks (`GPU T4 x2` — 2×16 GB VRAM, 30 GB CPU RAM; single-GPU QLoRA on GPU 0)
 
 ## Data Ingestion & Verification
 - **SEC Filings:** `sec-edgar-downloader>=5.0.0`, `beautifulsoup4>=4.12.0`, `lxml>=4.9.0`

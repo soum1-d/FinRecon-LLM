@@ -23,7 +23,10 @@ def test_train_qlora_model_id_and_nf4_config():
     assert 'bnb_4bit_quant_type="nf4"' in source
     assert "load_in_4bit=True" in source
     assert "bnb_4bit_use_double_quant=True" in source
-    assert "max_seq_length=2048" in source
+    assert "dtype=torch.float16" in source
+    assert "fp16=True" in source
+    assert "bf16=False" in source
+    assert 'CUDA_VISIBLE_DEVICES' in source
 
 
 def test_export_gguf_defaults(capsys):
@@ -54,12 +57,14 @@ def test_modelfile_targets_llama31_q4_k_m_and_num_ctx():
     assert "SYSTEM" in modelfile
 
 
-def test_colab_notebook_valid_json_and_targets():
-    """Verify training/colab_qlora_gguf.ipynb is valid nbformat JSON with Phase 2 targets."""
-    nb_path = ROOT / "training" / "colab_qlora_gguf.ipynb"
+def test_kaggle_notebook_valid_json_and_targets():
+    """Verify training/kaggle_qlora_gguf.ipynb is valid nbformat JSON with Kaggle Phase 2 targets."""
+    nb_path = ROOT / "training" / "kaggle_qlora_gguf.ipynb"
     nb = json.loads(nb_path.read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
     all_source = "\n".join("".join(cell.get("source", [])) for cell in nb["cells"])
+    assert "kaggle_secrets" in all_source
+    assert "CUDA_VISIBLE_DEVICES=0" in all_source
     assert "meta-llama/Llama-3.1-8B-Instruct" in all_source
     assert "training/train_qlora.py" in all_source
     assert "llama3.1-8b-financial-q4_k_m.gguf" in all_source

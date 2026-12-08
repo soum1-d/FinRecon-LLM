@@ -7,5 +7,5 @@
 
 ## Resource & Performance Principles (8 GB RAM / 256 GB SSD)
 - **Local Model Sizing:** Use `Q4_K_M` quantization for Ollama. A 7B `Q4_K_M` model is allowed locally when running standalone without other heavy apps; keep `1.5B`/`3B` `Q4_K_M` as the fallback when multitasking.
-- **Off-Device Training & Merging:** Run QLoRA fine-tuning and GGUF merging on cloud/Colab GPUs (e.g., T4 16 GB VRAM), downloading only the final quantized `.gguf` artifact to preserve the 256 GB SSD.
+- **Off-Device Training & Merging:** Run QLoRA fine-tuning and GGUF merging on Kaggle GPUs (`GPU T4 x2`, 30 GB RAM), downloading only the final quantized `.gguf` artifact to preserve the 256 GB SSD.
 - **Low-Memory Defaults:** Use conservative context sizes (`num_ctx <= 2048`) and temperature `0.1` for deterministic, low-overhead local inference.

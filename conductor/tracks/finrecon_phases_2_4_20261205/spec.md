@@ -1,12 +1,12 @@
 # Specification — FinRecon-LLM Phases 2–4 (Fine-Tuning, Guardrail API & Evaluation)
 
 ## Overview
-Build upon **Phase 1 (Complete)**—which established SEC EDGAR 10-K ingestion (`src/ingest_sec.py`) and the math-verified Chain-of-Thought dataset (`data/train.jsonl`, `data/valid.jsonl`)—to complete QLoRA fine-tuning of **Llama-3.1-8B-Instruct** on Google Colab, export a `Q4_K_M` GGUF model for Ollama, harden the FastAPI guardrail microservice (`app/main.py`), and establish an automated `pytest` + live benchmark suite.
+Build upon **Phase 1 (Complete)**—which established SEC EDGAR 10-K ingestion (`src/ingest_sec.py`) and the math-verified Chain-of-Thought dataset (`data/train.jsonl`, `data/valid.jsonl`)—to complete QLoRA fine-tuning of **Llama-3.1-8B-Instruct** on **Kaggle (`GPU T4 x2`)**, export a `Q4_K_M` GGUF model for Ollama, harden the FastAPI guardrail microservice (`app/main.py`), and establish an automated `pytest` + live benchmark suite.
 
 ## Functional Requirements
 1. **Model Training & GGUF Export (Phase 2):**
-   - Configure `training/train_qlora.py` for `meta-llama/Llama-3.1-8B-Instruct` using 4-bit NF4 QLoRA on Google Colab (T4 16 GB VRAM).
-   - Merge LoRA adapter weights and quantize to `Q4_K_M` GGUF on Colab (`src/export_gguf.py` workflow), keeping the 256 GB local SSD free of intermediate FP16 checkpoints.
+   - Configure `training/train_qlora.py` and `training/kaggle_qlora_gguf.ipynb` for `meta-llama/Llama-3.1-8B-Instruct` using 4-bit NF4 QLoRA on **Kaggle (`GPU T4 x2`, isolated to GPU 0 via `CUDA_VISIBLE_DEVICES=0`)** cloned from GitHub.
+   - Merge LoRA adapter weights (leveraging Kaggle's 30 GB CPU RAM) and quantize to `Q4_K_M` GGUF using `/tmp` for intermediate FP16 artifacts so `/kaggle/working/` stays under its ~20 GB quota and the local 256 GB SSD stays free of intermediate checkpoints.
    - Update `Modelfile` to register the `Q4_K_M` GGUF model in Ollama (`financial-analyst`) with `temperature 0.1` and `num_ctx 2048` for 8 GB Mac compatibility when run standalone.
 2. **Production FastAPI Guardrails (Phase 3):**
    - Update `app/main.py` (`/v1/reconcile`) so math failures (`|FCF - (OCF - CapEx)| > $0.01` or `|OpInc - (Rev - OpEx)| > $0.01`) return a structured discrepancy response with `verified_math: false` (instead of silently falling back to mock numbers).
@@ -18,7 +18,7 @@ Build upon **Phase 1 (Complete)**—which established SEC EDGAR 10-K ingestion (
    - Extend `src/evaluate.py` to support benchmarking live Ollama responses against `data/valid.jsonl` (JSON schema pass rate, numerical exact match, and multi-field faithfulness/provenance score).
 
 ## Non-Functional Requirements
-- **8 GB RAM / 256 GB SSD Discipline:** Training and FP16 merging run on Colab; only the final `Q4_K_M` GGUF is pulled locally.
+- **8 GB RAM / 256 GB SSD Discipline:** Training and FP16 merging run on Kaggle (`GPU T4 x2`, 30 GB RAM) with `/tmp` staging; only the final `Q4_K_M` GGUF is pulled locally.
 - **Zero-Hallucination Integrity:** Never mask arithmetic errors with fallback/mock data in production paths.
 
 ## Acceptance Criteria

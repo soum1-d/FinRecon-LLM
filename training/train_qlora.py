@@ -1,19 +1,22 @@
 """
 QLoRA 4-bit SFT Fine-Tuning Script for Llama-3.1-8B-Instruct
-Designed to run on Google Colab (Free T4 GPU - 16GB VRAM) or cloud GPU instances.
+Designed to run on Kaggle (GPU T4 x2, isolated to GPU 0) or cloud GPU instances.
 """
 
 import os
+
+# Isolate single GPU before importing torch so T4 x2 does not shard 4-bit weights across GPUs
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
+
 import torch
 from datasets import load_dataset
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
     BitsAndBytesConfig,
-    TrainingArguments
 )
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-from trl import SFTTrainer
+from trl import SFTConfig, SFTTrainer
 
 # Configuration
 MODEL_ID = "meta-llama/Llama-3.1-8B-Instruct"
@@ -41,6 +44,7 @@ def train():
     model = AutoModelForCausalLM.from_pretrained(
         MODEL_ID,
         quantization_config=bnb_config,
+        dtype=torch.float16,
         device_map="auto",
         trust_remote_code=True
     )
@@ -62,40 +66,43 @@ def train():
     model.print_trainable_parameters()
 
     # Training Hyperparameters
-    training_args = TrainingArguments(
+    training_args = SFTConfig(
         output_dir=OUTPUT_DIR,
         per_device_train_batch_size=2,
         gradient_accumulation_steps=4,
         learning_rate=2e-4,
         logging_steps=10,
         num_train_epochs=3,
-        warmup_ratio=0.03,
+        warmup_steps=25,
         lr_scheduler_type="cosine",
         save_strategy="epoch",
         eval_strategy="epoch",
         fp16=True,
+        bf16=False,
+        max_length=2048,
         gradient_checkpointing=True,
         optim="paged_adamw_8bit",
         report_to="none"
     )
 
-    def formatting_prompts_func(examples):
-        texts = []
-        for messages in examples["messages"]:
-            text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
-            texts.append(text)
-        return texts
+    def formatting_prompts_func(example):
+        return tokenizer.apply_chat_template(
+            example["messages"], tokenize=False, add_generation_prompt=False
+        )
 
     trainer = SFTTrainer(
         model=model,
         train_dataset=dataset["train"],
         eval_dataset=dataset["validation"],
-        peft_config=peft_config,
         formatting_func=formatting_prompts_func,
-        max_seq_length=2048,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         args=training_args
     )
+
+    # Ensure no trainable parameter was cast to bf16/fp16 by trainer init (GradScaler requires FP32)
+    for param in trainer.model.parameters():
+        if param.requires_grad and param.dtype != torch.float32:
+            param.data = param.data.to(torch.float32)
 
     print("Starting QLoRA Fine-Tuning...")
     trainer.train()

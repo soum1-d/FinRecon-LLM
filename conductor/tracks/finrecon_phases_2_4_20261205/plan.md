@@ -5,13 +5,16 @@
 - [x] Task: Implement deterministic math verification gate (`verify_math_expression`) and generate math-verified `data/train.jsonl` and `data/valid.jsonl` via `src/verify_math.py`
 - [x] Task: Scaffold FastAPI microservice (`app/main.py`, `app/schemas.py`), QLoRA training script (`training/train_qlora.py`), GGUF guide (`src/export_gguf.py`), and `Modelfile`
 
-## Phase 2: QLoRA Fine-Tuning & Lightweight GGUF Export (Colab -> Ollama)
+## Phase 2: QLoRA Fine-Tuning & Lightweight GGUF Export (Kaggle -> Ollama)
 - [x] Task: Align training & Ollama configuration to `meta-llama/Llama-3.1-8B-Instruct` (b76dca4)
-    - [x] Update `training/train_qlora.py` default `MODEL_ID` to `meta-llama/Llama-3.1-8B-Instruct` and verify Colab T4 4-bit NF4 config
+    - [x] Update `training/train_qlora.py` default `MODEL_ID` to `meta-llama/Llama-3.1-8B-Instruct` and verify T4 4-bit NF4 config
     - [x] Update `src/export_gguf.py` and `Modelfile` to target `llama3.1-8b-financial-q4_k_m.gguf` with `num_ctx 2048` for 8 GB Mac standalone compatibility
-- [~] Task: Execute QLoRA fine-tuning and GGUF quantization on Google Colab
-    - [ ] Run `training/train_qlora.py` on Colab T4 GPU and verify LoRA adapter loss convergence
-    - [ ] Merge LoRA weights and quantize to `Q4_K_M` GGUF on Colab; download only the final `.gguf` file locally
+- [x] Task: Migrate Phase 2 training & GGUF export workflow from Google Colab to Kaggle (`GPU T4 x2`)
+    - [x] Replace `training/colab_qlora_gguf.ipynb` with `training/kaggle_qlora_gguf.ipynb` (Git clone, Kaggle `HF_TOKEN` secret, `CUDA_VISIBLE_DEVICES=0` training, `/tmp` staging for FP16 merge & GGUF conversion)
+    - [x] Align `training/train_qlora.py`, `training/train_qlora.md`, `README.md`, `tests/test_phase2_config.py`, and Conductor docs to Kaggle
+- [~] Task: Execute QLoRA fine-tuning and GGUF quantization on Kaggle (`GPU T4 x2`)
+    - [ ] Push updated repo to GitHub and run `training/kaggle_qlora_gguf.ipynb` on Kaggle (`GPU T4 x2`) to verify LoRA adapter loss convergence
+    - [ ] Merge LoRA weights and quantize to `Q4_K_M` GGUF on Kaggle (`/tmp` staging -> `/kaggle/working/llama3.1-8b-financial-q4_k_m.gguf`); download only the final `.gguf` file locally
     - [ ] Register model in Ollama (`ollama create financial-analyst -f Modelfile`) and smoke-test inference
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 

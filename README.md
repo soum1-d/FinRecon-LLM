@@ -60,8 +60,9 @@ FinRecon-LLM/
 │   ├── evaluate.py          # Benchmark evaluation metrics (ROUGE, Exact Match)
 │   └── export_gguf.py       # LoRA merger & GGUF export utility
 ├── training/
-│   ├── train_qlora.py       # QLoRA fine-tuning script (Unsloth / TRL / SFT)
-│   └── train_qlora.md       # Google Colab T4 GPU execution guide
+│   ├── train_qlora.py       # QLoRA fine-tuning script (TRL SFTTrainer, 4-bit NF4)
+│   ├── kaggle_qlora_gguf.ipynb # Kaggle GPU T4 x2 training & GGUF export notebook
+│   └── train_qlora.md       # Kaggle GPU T4 x2 execution guide
 ├── Modelfile                # Ollama deployment template
 ├── requirements.txt         # Project dependencies
 └── README.md
@@ -99,8 +100,8 @@ Interactive API documentation will be available at: `http://localhost:8000/docs`
 
 ### Fine-Tuning (QLoRA)
 The model is fine-tuned on financial reconciliation task pairs with 4-bit NormalFloat (NF4) quantization.
-- Detailed training instructions: [`training/train_qlora.md`](file:///Users/soumendudas/Documents/finance%20llm/Finance%20llm/training/train_qlora.md)
-- Train locally or on Colab:
+- Detailed training instructions: [`training/train_qlora.md`](training/train_qlora.md) and [`training/kaggle_qlora_gguf.ipynb`](training/kaggle_qlora_gguf.ipynb)
+- Train locally or on Kaggle (`GPU T4 x2`):
   ```bash
   python training/train_qlora.py
   ```

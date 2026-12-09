@@ -30,11 +30,11 @@
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 4: Live Benchmark Suite & End-to-End Verification
-- [ ] Task: Write tests for `src/evaluate.py` metric calculation (TDD)
-    - [ ] Create `tests/test_evaluate.py` testing JSON schema pass rate, numerical exact-match, and multi-field faithfulness/provenance scoring
-- [ ] Task: Extend `src/evaluate.py` for live Ollama benchmarking
-    - [ ] Add `--live` CLI flag to `src/evaluate.py` to query `http://localhost:11434/api/generate` (`financial-analyst`) on a configurable sample of `data/valid.jsonl`
-    - [ ] Expand faithfulness check to verify `revenue`, `opex`, `ocf`, and `capex` against the source prompt
-    - [ ] Report JSON schema pass rate, numerical accuracy, and faithfulness score
-- [ ] Task: Run full `pytest` suite and execute live benchmark against Ollama
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Write tests for `src/evaluate.py` metric calculation (TDD)
+    - [x] Create `tests/test_evaluate.py` testing JSON schema pass rate, numerical exact-match, and multi-field faithfulness/provenance scoring
+- [x] Task: Extend `src/evaluate.py` for live Ollama benchmarking
+    - [x] Add `--live` CLI flag to `src/evaluate.py` to query `http://localhost:11434/api/generate` (`financial-analyst`) on a configurable sample of `data/valid.jsonl`
+    - [x] Expand faithfulness check to verify `revenue`, `opex`, `ocf`, and `capex` against the source prompt
+    - [x] Report JSON schema pass rate, numerical accuracy, and faithfulness score
+- [x] Task: Run full `pytest` suite and execute live benchmark against Ollama
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)

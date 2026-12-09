@@ -1,14 +1,29 @@
+"""Pydantic request and response schemas for the FinRecon-LLM API."""
+
+from typing import Dict, List, Optional
+
 from pydantic import BaseModel, Field
 
+
 class ReconciliationRequest(BaseModel):
-    company: str = Field(..., example="Apple Inc.")
-    period: str = Field(..., example="FY2024")
+    """Input payload for financial statement reconciliation."""
+
+    company: str = Field(..., json_schema_extra={"example": "Apple Inc."})
+    period: str = Field(..., json_schema_extra={"example": "FY2024"})
     raw_financial_text: str = Field(
-        ..., 
-        example="Revenue was $391036 million, OpEx was $234560 million, Operating Cash Flow was $118264 million, CapEx was $9471 million."
+        ...,
+        json_schema_extra={
+            "example": (
+                "Revenue was $391036 million, OpEx was $234560 million, "
+                "Operating Cash Flow was $118264 million, CapEx was $9471 million."
+            )
+        },
     )
 
+
 class ReconciliationResponse(BaseModel):
+    """Structured reconciliation output with deterministic verification flags."""
+
     company: str
     period: str
     revenue: float
@@ -21,3 +36,5 @@ class ReconciliationResponse(BaseModel):
     gross_margin_pct: float
     chain_of_thought: str
     verified_math: bool
+    source_citations: Optional[Dict[str, str]] = None
+    variance_notes: Optional[List[str]] = None

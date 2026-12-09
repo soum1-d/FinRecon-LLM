@@ -176,3 +176,15 @@ def test_reconcile_returns_502_on_unparseable_llm_output():
 
     assert res.status_code == 502
     assert "Invalid JSON" in res.json()["detail"]
+
+
+def test_reconcile_returns_502_when_ollama_envelope_not_json():
+    """Verify non-JSON HTTP 200 envelope from Ollama returns HTTP 502 instead of 500."""
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.side_effect = ValueError("Expecting value: line 1 column 1")
+    with patch("app.main.requests.post", return_value=mock_resp):
+        res = client.post("/v1/reconcile", json=SAMPLE_REQUEST)
+
+    assert res.status_code == 502
+    assert "Invalid JSON envelope" in res.json()["detail"]

@@ -1,6 +1,6 @@
 # 📊 FinRecon-LLM
 
-> **Zero-Hallucination Financial Reconciliation Microservice powered by Fine-Tuned Qwen 2.5 (QLoRA) & FastAPI Guardrails.**
+> **Zero-Hallucination Financial Reconciliation Microservice powered by Fine-Tuned Llama-3.1-8B-Instruct (QLoRA) & FastAPI Guardrails.**
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com)
 [![PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?style=for-the-badge&logo=PyTorch&logoColor=white)](https://pytorch.org/)
@@ -16,7 +16,7 @@
 
 Standard LLMs frequently hallucinate mathematical computations and struggle with unstructured financial text. FinRecon-LLM solves this by combining:
 1. **SEC 10-K Data Pipeline**: Automated ingestion and extraction of tabular financial disclosures (Apple, Microsoft, Google, etc.).
-2. **QLoRA Fine-Tuned LLM**: Fine-tuned **Qwen2.5-7B-Instruct** using 4-bit quantization on structured financial reconciliation datasets.
+2. **QLoRA Fine-Tuned LLM**: Fine-tuned **Llama-3.1-8B-Instruct** using 4-bit NF4 quantization on structured financial reconciliation datasets.
 3. **Automated Chain-of-Thought (CoT)**: Step-by-step mathematical reasoning outputs.
 4. **FastAPI Guardrail Service**: Strict Pydantic parsing and deterministic math verification guardrails (`|Free Cash Flow - (Operating CF - CapEx)| <= $0.01`).
 5. **Edge Deployment**: GGUF quantization for lightweight local inference via **Ollama**.
@@ -29,7 +29,7 @@ Standard LLMs frequently hallucinate mathematical computations and struggle with
 flowchart TD
     A[SEC EDGAR 10-K Filings] --> B[Data Pipeline & Table Parser]
     B --> C[(JSONL Training Data)]
-    C --> D[QLoRA Fine-Tuning: Qwen 2.5 7B]
+    C --> D[QLoRA Fine-Tuning: Llama-3.1-8B]
     D --> E[Export LoRA Adapter & GGUF Quantization]
     E --> F[Ollama Local Model Instance]
     G[Raw Financial Text Request] --> H[FastAPI Microservice]

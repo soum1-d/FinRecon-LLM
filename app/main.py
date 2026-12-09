@@ -70,7 +70,21 @@ def reconcile_financials(req: ReconciliationRequest) -> ReconciliationResponse:
             detail=f"Ollama returned HTTP {response.status_code}",
         )
 
-    result_text = response.json().get("response", "")
+    try:
+        envelope = response.json()
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Invalid JSON envelope from Ollama: {exc}",
+        ) from exc
+
+    if not isinstance(envelope, dict):
+        raise HTTPException(
+            status_code=502,
+            detail="Invalid JSON envelope from Ollama: expected JSON object",
+        )
+
+    result_text = envelope.get("response", "")
     return parse_and_validate_llm_response(req, result_text)
 
 

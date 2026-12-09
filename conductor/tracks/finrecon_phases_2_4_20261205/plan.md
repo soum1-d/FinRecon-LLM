@@ -38,3 +38,6 @@
     - [x] Report JSON schema pass rate, numerical accuracy, and faithfulness score
 - [x] Task: Run full `pytest` suite and execute live benchmark against Ollama
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions 8d80f6c
